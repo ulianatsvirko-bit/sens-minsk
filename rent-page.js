@@ -1,4 +1,4 @@
-import { calculate, formatByn, isWeekend, PRICES } from './lib/rent-calc.js?v=20261012-3';
+import { calculate, formatByn, isLongWeekend, PRICES } from './lib/rent-calc.js?v=20261102-1';
 import { busyByDate, monthGrid } from './lib/busy-slots.js';
 import { localDateKey } from './lib/home-events.js';
 
@@ -40,8 +40,8 @@ function renderCalc() {
   calc.root.querySelector('[data-step="1"]').disabled = state.hours >= PRICES.maxHours;
 
   calc.date.textContent = state.date
-    ? `${humanDate(state.date)} · ${isWeekend(state.date) ? 'выходной' : 'будний день'}`
-    : 'Дата не выбрана · считаем как будний день';
+    ? `${humanDate(state.date)} · ${isLongWeekend(state.date) ? 'пт–вс' : 'пн–чт'}`
+    : 'Дата не выбрана · считаем как пн–чт';
   calc.lines.replaceChildren(...result.lines.map((line) => {
     const item = document.createElement('li');
     const label = document.createElement('span');
@@ -95,7 +95,7 @@ function dayButton(key) {
   button.dataset.date = key;
   const busy = state.busy.get(key);
   const past = key < today;
-  if (isWeekend(key)) button.classList.add('is-weekend');
+  if (isLongWeekend(key)) button.classList.add('is-weekend');
   if (key === today) button.classList.add('is-today');
   if (busy?.full) button.classList.add('is-busy');
   else if (busy) button.classList.add('is-part');

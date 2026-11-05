@@ -1,14 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PRICES, calculate, formatByn, isLongWeekend, isWeekend, plural, weekday } from '../lib/rent-calc.js';
+import { PRICES, calculate, formatByn, isLongWeekend, plural, weekday } from '../lib/rent-calc.js';
 import { busyByDate, monthGrid, parseBusySlot, publicBusy } from '../lib/busy-slots.js';
 
 // 2026-10-12 is a Monday.
 test('weekday helpers know the calendar', () => {
   assert.equal(weekday('2026-10-12'), 1);
   assert.equal(weekday('2026-02-30'), null);
-  assert.equal(isWeekend('2026-10-17'), true);
-  assert.equal(isWeekend('2026-10-16'), false);
   assert.equal(isLongWeekend('2026-10-16'), true);
   assert.equal(isLongWeekend('2026-10-15'), false);
 });
@@ -17,6 +15,13 @@ test('hourly rent uses weekday and weekend rates with a three-hour minimum', () 
   assert.equal(calculate({ mode: 'hourly', date: '2026-10-12', hours: 4 }).total, 4 * PRICES.hourWeekday);
   assert.equal(calculate({ mode: 'hourly', date: '2026-10-17', hours: 4 }).total, 4 * PRICES.hourWeekend);
   assert.equal(calculate({ mode: 'hourly', date: '2026-10-12', hours: 1 }).total, 3 * PRICES.hourWeekday);
+});
+
+test('hourly rent charges the higher rate from Friday to Sunday', () => {
+  assert.equal(PRICES.hourWeekend, 240);
+  assert.equal(calculate({ mode: 'hourly', date: '2026-10-15', hours: 3 }).total, 3 * PRICES.hourWeekday);
+  assert.equal(calculate({ mode: 'hourly', date: '2026-10-16', hours: 3 }).total, 3 * PRICES.hourWeekend);
+  assert.match(calculate({ mode: 'hourly', date: '2026-10-16', hours: 3 }).lines[0].label, /пт–вс/);
 });
 
 test('hourly rent suggests a full day when it would cost as much', () => {
