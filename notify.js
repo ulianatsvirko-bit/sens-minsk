@@ -17,8 +17,8 @@ export function initNotify() {
     if (!trigger) return;
     opener = trigger;
     topic.textContent = trigger.dataset.notify;
-    const isPlay = trigger.dataset.notify.startsWith('Спектакль');
-    form.querySelectorAll('input[name="interest"]').forEach((box) => { box.checked = isPlay && box.value === 'Спектакли'; });
+    const isPlay = trigger.dataset.notify.startsWith('Перформанс');
+    form.querySelectorAll('input[name="interest"]').forEach((box) => { box.checked = isPlay && box.value === 'Перформансы'; });
     setStatus('');
     openedAt = Date.now();
     dialog.showModal();

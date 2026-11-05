@@ -89,7 +89,7 @@ test('play pages exist, link to each other and are linked from the homepage', as
     const html = await read(`${slug}.html`);
     assert.match(home, new RegExp(`href="${slug}"`));
     assert.match(html, new RegExp(`href="${other}"`));
-    assert.match(html, /data-notify="Спектакль/);
+    assert.match(html, /data-notify="Перформанс/);
     assert.match(html, /Татьяна Лебедева/);
     assert.match(html, /"@type": "CreativeWork"/);
     for (const tag of html.match(/<img\b[^>]*>/g) || []) assert.match(tag, /width="\d+" height="\d+"/, tag);
