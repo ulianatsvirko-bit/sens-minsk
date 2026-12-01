@@ -13,6 +13,7 @@ import { artistMeta, buildSitemap, eventMeta, renderHead } from './lib/seo.js';
 import { TROUPE, findMember } from './lib/troupe.js';
 import { RENT_FORMATS, findRentFormat } from './lib/rent-formats.js';
 import { renderRentFormatPage } from './lib/rent-format-page.js';
+import { createQuizRouter } from './quiz-server/routes.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(root, 'data');
@@ -116,6 +117,10 @@ app.post('/api/admin/busy', sameOrigin, requireAuth, (req,res)=>{try{const slot=
 app.delete('/api/admin/busy/:id', sameOrigin, requireAuth, (req,res)=>{const out=db.prepare('DELETE FROM busy_slots WHERE id=?').run(req.params.id);res.status(out.changes?200:404).json(out.changes?{ok:true}:{message:'Запись не найдена.'})});
 app.delete('/api/admin/events/:id', sameOrigin, requireAuth, (req,res)=>{const out=db.prepare('DELETE FROM events WHERE id=?').run(req.params.id);res.status(out.changes?200:404).json(out.changes?{ok:true}:{message:'Событие не найдено.'})});
 
+// Live quiz: /quiz (phones), /quiz/screen (projector), /quiz/host (host, admin login).
+app.use(createQuizRouter({ requireAuth, sameOrigin, dataDir: path.join(dataDir, 'quiz') }));
+app.get('/quiz', (req,res) => res.sendFile(path.join(root, 'quiz', 'index.html')));
+
 app.get('/', (req,res) => res.sendFile(path.join(root, 'index.html')));
 app.get('/index.html', (req,res) => res.redirect(301, '/'));
 app.get('/favicon.ico', (req,res) => res.sendFile(path.join(root, 'assets', 'sens-favicon.png')));
@@ -144,6 +149,13 @@ app.get(RENT_FORMATS.map(({ slug }) => `/${slug}`), (req,res) => res.type('html'
 app.get('/sitemap.xml', (req,res) => {
   const events = db.prepare('SELECT id,date,published FROM events WHERE published=1 ORDER BY date DESC').all().map(row => ({ id:String(row.id), date:row.date, published:true }));
   res.type('application/xml').send(buildSitemap(siteUrl, { pages:SITEMAP_PAGES, members:TROUPE, events }));
+});
+// Server-only folders: the database, quiz answers and saved games must never be downloadable.
+const PRIVATE_DIRS = /^\/(data|quiz-server|node_modules|test|tmp)(\/|$)/i;
+app.use((req,res,next) => {
+  let pathname;
+  try { pathname = decodeURIComponent(req.path); } catch { return res.status(400).send('Bad request'); }
+  return PRIVATE_DIRS.test(pathname) ? res.status(404).send('Not found') : next();
 });
 app.use(express.static(root, { extensions:['html'] }));
 app.use((error,req,res,next)=>{console.error(error);res.status(error.code==='LIMIT_FILE_SIZE'?413:500).json({message:error.code==='LIMIT_FILE_SIZE'?'Файл больше 8 МБ.':'Ошибка сервера.'})});
