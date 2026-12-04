@@ -28,6 +28,7 @@ function screen(...children) {
 
 function showJoin(message = '') {
   source?.close();
+  netEl.hidden = true;
   renderedKey = '';
   scoreEl.textContent = '';
   const error = h('p', { class: 'error', role: 'alert' }, message);
