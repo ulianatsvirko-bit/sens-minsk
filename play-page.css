@@ -47,6 +47,7 @@
   .story.story--waves { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
   .story--waves .concept { grid-column: 1 / -1; }
   .story { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); column-gap: clamp(2.5rem, 5vw, 6rem); align-items: start; }
+  .story.story--no-poster { grid-template-columns: minmax(0, 1fr); max-width: 52rem; }
   .story__poster { position: sticky; top: calc(var(--header-h) + 1.5rem); }
 }
 
