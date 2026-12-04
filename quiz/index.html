@@ -30,8 +30,12 @@
   .choice.four { grid-template-columns: 1fr 1fr; }
   .pick { position: relative; }
   .pick input { position: absolute; opacity: 0; pointer-events: none; }
-  .pick span { display: flex; align-items: center; gap: 10px; border: 2px solid var(--line); padding: 14px 12px; font-weight: 700; min-height: 56px; transition: border-color var(--fast), background-color var(--fast); }
+  .pick > span { display: flex; align-items: center; gap: 10px; border: 2px solid var(--line); padding: 14px 12px; font-weight: 700; min-height: 56px; transition: border-color var(--fast), background-color var(--fast); }
   .pick input:checked + span { border-color: var(--house, var(--paper)); background: color-mix(in srgb, var(--house, var(--paper)) 22%, transparent); }
+  .pick.house > span { flex-direction: column; justify-content: center; gap: 10px; padding: 16px 8px 14px; text-align: center; }
+  .pick.house .crest { transition: transform var(--normal) var(--ease); }
+  .pick.house input:checked + span .crest { transform: scale(1.15) rotate(-4deg); }
+  .pick.house input:checked + span { box-shadow: 0 0 24px color-mix(in srgb, var(--house) 45%, transparent); }
   .pick input:focus-visible + span { outline: 3px solid var(--signal); outline-offset: 2px; }
   .cta { background: var(--signal); color: var(--ink); border: 0; padding: 18px; font-weight: 800; font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase; transition: transform var(--fast) var(--ease), filter var(--fast); }
   .cta:active { transform: scale(.98); }

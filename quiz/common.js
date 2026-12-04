@@ -24,6 +24,24 @@ export function h(tag, attrs = {}, ...children) {
 
 export const houseDot = house => h('span', { class: 'house-dot', dataset: { house }, 'aria-hidden': 'true' });
 
+// Our own simple shields in each house's colours, with its animal on top.
+const CREST_ANIMALS = { gryffindor: '🦁', slytherin: '🐍', ravenclaw: '🦅', hufflepuff: '🦡' };
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const SHIELD_PATH = 'M50 4 94 15v42c0 30-19 48-44 59C25 105 6 87 6 57V15Z';
+
+export function houseCrest(house, size = '') {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 120');
+  const shield = document.createElementNS(SVG_NS, 'path');
+  shield.setAttribute('d', SHIELD_PATH);
+  shield.setAttribute('class', 'crest-shield');
+  const band = document.createElementNS(SVG_NS, 'path');
+  band.setAttribute('d', 'M6 40h88v18H6Z');
+  band.setAttribute('class', 'crest-band');
+  svg.append(shield, band);
+  return h('span', { class: `crest ${size}`.trim(), dataset: { house }, 'aria-hidden': 'true' }, svg, h('span', { class: 'crest-animal' }, CREST_ANIMALS[house]));
+}
+
 export async function postJSON(url, body) {
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' });
   const data = await res.json().catch(() => ({}));

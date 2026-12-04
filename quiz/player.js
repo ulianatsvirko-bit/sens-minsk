@@ -1,4 +1,4 @@
-import { connect, h, HOUSE_NAMES, houseDot, LETTERS, plural, points, postJSON, runTimer, timerNode } from './common.js';
+import { connect, h, HOUSE_NAMES, houseCrest, houseDot, LETTERS, plural, points, postJSON, runTimer, timerNode } from './common.js';
 
 const STORAGE_KEY = 'sens-quiz-player';
 const app = document.getElementById('app');
@@ -49,7 +49,7 @@ function showJoin(message = '') {
       h('input', { type: 'text', name: 'name', maxlength: '30', autocomplete: 'nickname', required: true, placeholder: 'Например, Мародёры' })),
     h('fieldset', { class: 'choice two' }, h('legend', { class: 'meta muted' }, 'Как играете'),
       pick('kind', 'team', 'Командой', true), pick('kind', 'solo', 'Самостоятельно')),
-    h('fieldset', { class: 'choice four' }, h('legend', { class: 'meta muted' }, 'Ваш факультет'),
+    h('fieldset', { class: 'choice four' }, h('legend', { class: 'meta muted' }, 'Ваш факультет. Очки пойдут в кубок факультетов'),
       ...Object.entries(HOUSE_NAMES).map(([id, name]) => pick('house', id, name, false, id))),
     error, submit);
   screen(h('section', { class: 'rise' },
@@ -60,9 +60,9 @@ function showJoin(message = '') {
 }
 
 function pick(name, value, label, checked = false, house) {
-  return h('label', { class: 'pick', dataset: house ? { house } : undefined },
+  return h('label', { class: house ? 'pick house' : 'pick', dataset: house ? { house } : undefined },
     h('input', { type: 'radio', name, value, checked, required: true }),
-    h('span', {}, house ? houseDot(house) : null, label));
+    h('span', {}, house ? houseCrest(house) : null, label));
 }
 
 /* ---------- live game ---------- */
@@ -96,6 +96,7 @@ const meLine = me => h('p', { class: 'meta', style: 'display:flex;gap:8px;align-
 
 function lobby(view, me) {
   screen(h('section', { class: 'center rise' },
+    h('div', { class: 'pop', style: 'margin-bottom:18px' }, houseCrest(me.house, 'large')),
     meLine(me),
     h('h1', { class: 'beni' }, me.name),
     h('p', { class: 'lead' }, 'Вы в игре. Смотрите на экран: скоро начнём.'),
