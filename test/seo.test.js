@@ -8,11 +8,11 @@ const ORIGIN = 'https://sense.smartdance.by';
 const read = (file) => readFile(new URL(`../${file}`, import.meta.url), 'utf8');
 
 test('artist page head carries the name, a canonical link and a Person schema', async () => {
-  const html = renderHead(await read('artist.html'), artistMeta(findMember('nikita-skurat'), ORIGIN));
-  assert.match(html, /<title>Никита Скурат — артист труппы СЭНС<\/title>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/sense\.smartdance\.by\/artist\?id=nikita-skurat">/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/sense\.smartdance\.by\/assets\/troupe\/nikita-skurat\.jpg">/);
-  assert.match(html, /<meta property="og:url" content="https:\/\/sense\.smartdance\.by\/artist\?id=nikita-skurat">/);
+  const html = renderHead(await read('artist.html'), artistMeta(findMember('anna-arkhipova'), ORIGIN));
+  assert.match(html, /<title>Анна Архипова — артистка труппы СЭНС<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/sense\.smartdance\.by\/artist\?id=anna-arkhipova">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/sense\.smartdance\.by\/assets\/troupe\/anna-arkhipova\.jpg">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/sense\.smartdance\.by\/artist\?id=anna-arkhipova">/);
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert.equal(schema['@type'], 'Person');
   assert.equal(schema.memberOf.url, `${ORIGIN}/troupe`);
@@ -68,7 +68,7 @@ test('troupe page schema lists every artist with a link to their page', async ()
 });
 
 test('page descriptions stay within what search results show', async () => {
-  for (const file of ['index.html', 'events.html', 'rent.html', 'space.html', 'troupe.html', 'spinoy-k-zavtra.html', 'superpozitsiya.html']) {
+  for (const file of ['index.html', 'events.html', 'rent.html', 'space.html', 'troupe.html', 'bremya-isteklo.html', 'superpozitsiya.html']) {
     const description = (await read(file)).match(/<meta name="description" content="([^"]*)"/)[1];
     assert.ok(description.length <= 170, `${file}: ${description.length}`);
   }

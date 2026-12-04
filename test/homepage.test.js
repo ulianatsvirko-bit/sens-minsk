@@ -85,17 +85,17 @@ test('rent page keeps the #contact anchor, calculator, calendar and sends extra 
 
 test('play pages exist, link to each other and are linked from the homepage', async () => {
   const home = await read('index.html');
-  for (const [slug, other] of [['spinoy-k-zavtra', 'superpozitsiya'], ['superpozitsiya', 'spinoy-k-zavtra']]) {
+  for (const [slug, other] of [['bremya-isteklo', 'superpozitsiya'], ['superpozitsiya', 'bremya-isteklo']]) {
     const html = await read(`${slug}.html`);
     assert.match(home, new RegExp(`href="${slug}"`));
     assert.match(html, new RegExp(`href="${other}"`));
-    assert.match(html, /data-notify="Перформанс/);
-    assert.match(html, /Татьяна Лебедева/);
+    assert.match(html, /data-notify="(?:Перформанс|Спектакль)/);
+    assert.match(html, /Хореограф-постановщик/);
     assert.match(html, /"@type": "CreativeWork"/);
     for (const tag of html.match(/<img\b[^>]*>/g) || []) assert.match(tag, /width="\d+" height="\d+"/, tag);
   }
   const server = await read('server.js');
-  assert.match(server, /SITEMAP_PAGES = \[[^\]]*'\/spinoy-k-zavtra'/);
+  assert.match(server, /SITEMAP_PAGES = \[[^\]]*'\/bremya-isteklo'/);
   assert.match(server, /SITEMAP_PAGES = \[[^\]]*'\/superpozitsiya'/);
 });
 
@@ -114,21 +114,21 @@ test('troupe has its own page, every artist card leads to a personal page', asyn
 });
 
 test('no page links to the old #troupe anchor', async () => {
-  for (const file of ['index.html', 'events.html', 'event.html', 'space.html', 'rent.html', 'spinoy-k-zavtra.html', 'superpozitsiya.html', 'artist.html']) {
+  for (const file of ['index.html', 'events.html', 'event.html', 'space.html', 'rent.html', 'bremya-isteklo.html', 'superpozitsiya.html', 'artist.html']) {
     assert.doesNotMatch(await read(file), /#troupe"/, file);
   }
 });
 
 test('pages link home as / so the address never shows index.html', async () => {
-  for (const file of ['index.html', 'events.html', 'event.html', 'space.html', 'rent.html', 'troupe.html', 'artist.html', 'spinoy-k-zavtra.html', 'superpozitsiya.html']) {
+  for (const file of ['index.html', 'events.html', 'event.html', 'space.html', 'rent.html', 'troupe.html', 'artist.html', 'bremya-isteklo.html', 'superpozitsiya.html']) {
     assert.doesNotMatch(await read(file), /(?:href|data-nav)="index\.html/, file);
   }
   assert.match(await read('server.js'), /app\.get\('\/index\.html', \(req,res\) => res\.redirect\(301, '\/'\)\)/);
 });
 
 test('pages link to clean addresses and the server redirects old *.html ones', async () => {
-  for (const file of ['index.html', 'events.html', 'event.html', 'space.html', 'rent.html', 'troupe.html', 'artist.html', 'spinoy-k-zavtra.html', 'superpozitsiya.html']) {
-    assert.doesNotMatch(await read(file), /(?:href|content|data-nav)="[^"]*(?:events|event|space|rent|troupe|artist|spinoy-k-zavtra|superpozitsiya)\.html/, file);
+  for (const file of ['index.html', 'events.html', 'event.html', 'space.html', 'rent.html', 'troupe.html', 'artist.html', 'bremya-isteklo.html', 'superpozitsiya.html']) {
+    assert.doesNotMatch(await read(file), /(?:href|content|data-nav)="[^"]*(?:events|event|space|rent|troupe|artist|bremya-isteklo|superpozitsiya)\.html/, file);
   }
   const server = await read('server.js');
   assert.match(server, /res\.redirect\(301, `\/\$\{page\[1\]\}\$\{query\}`\)/);

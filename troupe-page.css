@@ -20,7 +20,13 @@
   .troupe__lead { grid-column: span 2; grid-row: span 2; }
   .troupe__lead img { aspect-ratio: 4 / 5; object-position: top; }
 }
-@media (min-width: 72rem) { .troupe__grid { grid-template-columns: repeat(6, 1fr); } }
+/* Wide screens: the whole troupe in one row, the artistic director twice as wide. */
+@media (min-width: 72rem) {
+  .troupe__grid { grid-template-columns: repeat(6, 1fr); }
+  .troupe__lead { grid-row: auto; }
+  .troupe__grid img, .troupe__lead img { aspect-ratio: auto; height: min(27rem, 25vw); }
+  .troupe__lead img { object-position: center 30%; }
+}
 
 /* ---------- Where to see them ---------- */
 .troupe-stage__inner { display: grid; gap: 1.75rem; }

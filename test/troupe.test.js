@@ -37,13 +37,6 @@ test('Liza Esipova has a bio and the same artist role as the troupe', () => {
   assert.match(liza.bio, /университет культуры и искусств/);
 });
 
-test('Nikita Skurat has eight photos, landscape shots marked wide', () => {
-  const gallery = memberGallery(findMember('nikita-skurat'));
-  assert.equal(gallery.length, 8);
-  assert.deepEqual(gallery.map((shot) => shot.width > shot.height), [false, false, false, true, false, false, false, true]);
-  assert.ok(gallery.every((shot) => !shot.alt.startsWith('wide:')));
-});
-
 test('Konstantin Matsukevich has a nine-photo gallery', () => {
   assert.equal(memberGallery(findMember('konstantin-matsukevich')).length, 9);
 });
@@ -52,20 +45,18 @@ test('Maria Mikhaliuk has a nine-photo gallery', () => {
   assert.equal(memberGallery(findMember('maria-mikhaliuk')).length, 9);
 });
 
-test('Alexey Valkovich has six photos at their original 1280px size', () => {
-  const gallery = memberGallery(findMember('alexey-valkovich'));
-  assert.equal(gallery.length, 6);
-  assert.deepEqual(gallery[4], { src: 'assets/troupe/alexey-valkovich/05.jpg', alt: 'Алексей Валькович положил голову на руки за столом', width: 1280, height: 853 });
-  assert.equal(gallery[0].height, 1280);
-});
-
 test('Anna Arkhipova has four photos, two of them landscape', () => {
   const gallery = memberGallery(findMember('anna-arkhipova'));
   assert.deepEqual(gallery.map((shot) => shot.width > shot.height), [false, true, false, true]);
 });
 
 test('every member has a personal page link', () => {
-  assert.equal(artistHref('nikita-skurat'), 'artist?id=nikita-skurat');
+  assert.equal(artistHref('anna-arkhipova'), 'artist?id=anna-arkhipova');
+});
+
+test('members who left the troupe are gone from the list', () => {
+  for (const id of ['tatiana-lebedeva', 'alexey-valkovich', 'alexandra-kinevich', 'nikita-skurat']) assert.equal(findMember(id), undefined, id);
+  assert.equal(TROUPE.length, 5);
 });
 
 test('neighbours wrap around the troupe list', () => {

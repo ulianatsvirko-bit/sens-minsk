@@ -25,7 +25,7 @@ const app = express();
 const port = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 const siteUrl = (process.env.SITE_URL || 'https://sense.smartdance.by').replace(/\/$/, '');
-const SITEMAP_PAGES = ['/', '/events', '/troupe', '/spinoy-k-zavtra', '/superpozitsiya', '/space', '/rent', ...RENT_FORMATS.map(({ slug }) => `/${slug}`)];
+const SITEMAP_PAGES = ['/', '/events', '/troupe', '/bremya-isteklo', '/superpozitsiya', '/space', '/rent', ...RENT_FORMATS.map(({ slug }) => `/${slug}`)];
 const adminLogin = process.env.ADMIN_LOGIN;
 const adminPassword = process.env.ADMIN_PASSWORD;
 const sessionSecret = process.env.SESSION_SECRET;
@@ -123,6 +123,8 @@ app.get('/quiz', (req,res) => res.sendFile(path.join(root, 'quiz', 'index.html')
 
 app.get('/', (req,res) => res.sendFile(path.join(root, 'index.html')));
 app.get('/index.html', (req,res) => res.redirect(301, '/'));
+// «Спиной к завтра» left the repertoire; old links lead to the new play.
+app.get(['/spinoy-k-zavtra', '/spinoy-k-zavtra.html'], (req,res) => res.redirect(302, '/bremya-isteklo'));
 app.get('/favicon.ico', (req,res) => res.sendFile(path.join(root, 'assets', 'sens-favicon.png')));
 // Pages live at clean addresses (/troupe, /artist?id=…); old *.html links redirect there.
 app.use((req,res,next) => {
