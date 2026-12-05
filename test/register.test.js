@@ -50,3 +50,20 @@ test('the Node server answers both site forms itself', async () => {
   assert.match(server, /app\.post\('\/api\/contact'/);
   assert.match(server, /app\.post\('\/api\/register'/);
 });
+
+test('favourite tracks reach Telegram when a guest names them', async () => {
+  const party = { ...EVENT, title: 'Дискотека', type: 'вечеринка' };
+  const { res, sent } = await register({ ...base, tracks: 'ABBA — Dancing Queen' }, async () => [party]);
+  assert.equal(res.statusCode, 200);
+  assert.match(sent[0], /<b>Любимые треки:<\/b> ABBA — Dancing Queen/);
+});
+
+test('the tracks line is left out when nobody asked for songs', async () => {
+  const { sent } = await register(base, async () => [EVENT]);
+  assert.doesNotMatch(sent[0], /Любимые треки/);
+});
+
+test('tracks written one per line arrive as a readable list', async () => {
+  const { sent } = await register({ ...base, tracks: 'Песня 1\n\nПесня 2\r\nПесня 3' }, async () => [EVENT]);
+  assert.match(sent[0], /<b>Любимые треки:<\/b> Песня 1, Песня 2, Песня 3/);
+});

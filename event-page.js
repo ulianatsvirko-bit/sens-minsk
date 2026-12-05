@@ -37,6 +37,12 @@ function galleryHtml(event) {
   return `<figure class="event-gallery" data-gallery>${slides}${controls}</figure>`;
 }
 
+const PARTY_TYPES = new Set(['вечеринка']);
+const isParty = (event) => PARTY_TYPES.has(String(event.type || '').toLowerCase()) || /дискотек|disco/i.test(event.title || '');
+
+const TRACKS_FIELD = `
+    <label class="field register-form__wide"><span>Любимые треки, которые хотите услышать</span><textarea name="tracks" maxlength="300" rows="3" placeholder="Исполнитель — песня, по одной в строке"></textarea></label>`;
+
 const REGISTER_FORM = `
   <form class="register-form" data-register-form novalidate>
     <input type="hidden" name="event_id">
@@ -189,6 +195,7 @@ function initRegister(event) {
   form.elements.form_started_at.value = String(Date.now());
   addSlotChoice(form, event);
   form.querySelector('[data-slot-choice]')?.classList.add('field', 'register-form__wide');
+  if (isParty(event)) form.elements.comment.closest('label').insertAdjacentHTML('beforebegin', TRACKS_FIELD);
 
   form.addEventListener('submit', async (submitEvent) => {
     submitEvent.preventDefault();

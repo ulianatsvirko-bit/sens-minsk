@@ -15,7 +15,7 @@ export function createRegisterHandler(loadEvents = fetchPublishedEvents) {
   const body=typeof request.body==='string'?JSON.parse(request.body||'{}'):(request.body||{});
   if(clean(body.website,200))return send(response,200,{ok:true});
   if(Date.now()-Number(body.form_started_at)<1500)return send(response,429,{message:'Подождите секунду и отправьте ещё раз.'});
-  const eventId=clean(body.event_id,40), name=clean(body.name,100), phone=clean(body.phone,40), social=clean(body.social,100), comment=clean(body.comment,500), guests=Math.min(10,Math.max(1,Number(body.guests)||1));
+  const eventId=clean(body.event_id,40), name=clean(body.name,100), phone=clean(body.phone,40), social=clean(body.social,100), comment=clean(body.comment,500), tracks=clean(String(body.tracks||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean).join(', '),300), guests=Math.min(10,Math.max(1,Number(body.guests)||1));
   if(!eventId||!name||!phone||body.consent!=='accepted')return send(response,400,{message:'Заполните имя, телефон и подтвердите согласие.'});
   try {
     const events=await loadEvents(); const event=events.find(item=>String(item.id)===eventId&&item.published);
@@ -24,7 +24,7 @@ export function createRegisterHandler(loadEvents = fetchPublishedEvents) {
     const selected=slots.find(slot=>slotValue(slot)===body.event_slot);
     if ((needsSlotChoice(event)||body.event_slot) && !selected) return send(response,400,{message:'Выберите доступное время и возрастную группу. Если расписание изменилось, обновите страницу.'});
     const selectedSlot=selected||slots[0];
-    const text=['<b>Новая запись на мероприятие · СЭНС</b>','',`<b>Событие:</b> ${escapeHtml(event.title)}`,`<b>Дата:</b> ${escapeHtml(event.date)} · ${escapeHtml(slotLabel(selectedSlot))}`,`<b>Имя:</b> ${escapeHtml(name)}`,`<b>Телефон:</b> ${escapeHtml(phone)}`,`<b>Telegram / Instagram:</b> ${escapeHtml(social||'—')}`,`<b>Количество гостей:</b> ${guests}`,`<b>Комментарий:</b> ${escapeHtml(comment||'—')}`].join('\n');
+    const text=['<b>Новая запись на мероприятие · СЭНС</b>','',`<b>Событие:</b> ${escapeHtml(event.title)}`,`<b>Дата:</b> ${escapeHtml(event.date)} · ${escapeHtml(slotLabel(selectedSlot))}`,`<b>Имя:</b> ${escapeHtml(name)}`,`<b>Телефон:</b> ${escapeHtml(phone)}`,`<b>Telegram / Instagram:</b> ${escapeHtml(social||'—')}`,`<b>Количество гостей:</b> ${guests}`,`<b>Комментарий:</b> ${escapeHtml(comment||'—')}`,tracks&&`<b>Любимые треки:</b> ${escapeHtml(tracks)}`].filter(Boolean).join('\n');
     await sendTelegramMessage(text);
     return send(response,200,{ok:true});
   } catch(error){console.error('Registration failed:',error.message);return send(response,502,{message:'Не удалось отправить заявку. Попробуйте чуть позже.'});}
