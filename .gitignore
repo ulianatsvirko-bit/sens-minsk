@@ -8,3 +8,8 @@ uploads/
 node_modules/
 npm-debug.log*
 .claude/launch.json
+
+# Marketing materials live on disk, not in the site repo (files already tracked in output/ stay published)
+output/
+фото для соцсетей/
+фото пространства/
