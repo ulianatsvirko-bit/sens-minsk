@@ -16,6 +16,10 @@ import { renderRentFormatPage } from './lib/rent-format-page.js';
 import { createQuizRouter } from './quiz-server/routes.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+// Load .env next to server.js so a bare `pm2 restart` keeps the Telegram and admin settings.
+// Variables already set in the environment win over the file.
+const envFile = path.join(root, '.env');
+if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 const dataDir = path.join(root, 'data');
 const uploadDir = path.join(root, 'uploads');
 fs.mkdirSync(dataDir, { recursive: true });
