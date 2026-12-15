@@ -2,6 +2,7 @@ import { durationText, escapeHtml, formatPrice, localDateKey, safeImageUrl } fro
 import { TYPES, ageText, dateParts, eventSchema, eventSlots, paragraphs, renderListing, splitEvents, toIcs, useImageFallback } from './lib/event-view.js';
 import { addSlotChoice } from './lib/event-slots.js';
 import { initNotify } from './notify.js';
+import { thanksHtml } from './lib/register-thanks.js';
 
 const root = document.querySelector('[data-event]');
 const id = new URLSearchParams(location.search).get('id') || '';
@@ -59,8 +60,25 @@ const REGISTER_FORM = `
   </form>
   <div class="register-done" data-register-done hidden tabindex="-1">
     <p class="title">Вы записаны!</p>
-    <p>Заявка ушла организатору — мы свяжемся, если понадобится что-то уточнить.</p>
-  </div>`;
+    <p>Заявка у нас — напишем вам в течение суток, чтобы всё подтвердить.</p>
+  </div>
+  <dialog class="notify register-thanks" data-register-thanks aria-labelledby="register-thanks-title">
+    <div class="notify__form">
+      <button class="notify__close" type="button" data-thanks-close aria-label="Закрыть">×</button>
+      <div class="register-thanks__body" data-thanks-body></div>
+      <button class="btn btn--signal" type="button" data-thanks-close>Хорошо <span aria-hidden="true">→</span></button>
+    </div>
+  </dialog>`;
+
+function showThanks(event) {
+  const dialog = root.querySelector('[data-register-thanks]');
+  if (!dialog?.showModal) return;
+  dialog.querySelector('[data-thanks-body]').innerHTML = thanksHtml({ title: event.title || 'Событие', dateLabel: dateParts(event.date).long, price: event.price });
+  dialog.querySelectorAll('[data-thanks-close]').forEach((button) => button.addEventListener('click', () => dialog.close()));
+  dialog.addEventListener('click', (clickEvent) => { if (clickEvent.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => root.querySelector('[data-register-done]')?.focus());
+  dialog.showModal();
+}
 
 function renderEvent(event, upcoming) {
   const isPast = event.date < today;
@@ -215,6 +233,7 @@ function initRegister(event) {
       form.hidden = true;
       done.hidden = false;
       done.focus();
+      showThanks(event);
     } catch (error) {
       status.textContent = `${error instanceof Error ? error.message : 'Не удалось отправить.'} Можно написать нам в Telegram @sensehubminsk.`;
       status.dataset.state = 'error';

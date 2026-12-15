@@ -46,6 +46,15 @@
 .register-done[hidden] { display: none; }
 .register-done p { margin: 0; color: var(--paper-dim); }
 .register-done .title { color: var(--paper); }
+.register-thanks__body { display: grid; gap: 1rem; }
+.register-thanks__body > * { margin: 0; }
+.register-thanks__body .meta--signal { color: var(--signal); padding-right: 3rem; }
+.register-thanks__lead { font-size: 1.1rem; }
+.register-thanks__note { color: var(--paper-dim); }
+.register-thanks__note a { color: var(--paper); }
+.register-thanks__price { display: grid; gap: 0.4rem; padding: 1rem 1.1rem; border-left: 3px solid var(--signal); background: var(--ink); }
+.register-thanks__price .meta { margin: 0; color: var(--signal); }
+.register-thanks__price ul { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; font-size: 1.1rem; }
 @media (min-width: 40rem) { .register-form { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 60rem) { .event-register__inner { grid-template-columns: 0.8fr 1.2fr; align-items: start; column-gap: 4rem; } }
 
