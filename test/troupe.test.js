@@ -56,7 +56,7 @@ test('every member has a personal page link', () => {
 
 test('members who left the troupe are gone from the list', () => {
   for (const id of ['tatiana-lebedeva', 'alexey-valkovich', 'alexandra-kinevich', 'nikita-skurat']) assert.equal(findMember(id), undefined, id);
-  assert.equal(TROUPE.length, 5);
+  assert.equal(TROUPE.length, 6);
 });
 
 test('neighbours wrap around the troupe list', () => {
@@ -65,4 +65,12 @@ test('neighbours wrap around the troupe list', () => {
   assert.deepEqual(memberNeighbours(first.id), { prev: last, next: TROUPE[1] });
   assert.deepEqual(memberNeighbours(last.id), { prev: TROUPE.at(-2), next: first });
   assert.equal(memberNeighbours('nobody'), null);
+});
+
+test('Евгения Петухова is in the troupe with a bio and her portrait', () => {
+  const member = findMember('evgenia-petukhova');
+  assert.equal(member.name, 'Евгения Петухова');
+  assert.equal(member.role, 'Артистка');
+  assert.match(member.bio, /DanceEmotion Academy/);
+  assert.deepEqual(memberGallery(member).map(({ src, width, height }) => ({ src, width, height })), [{ src: 'assets/troupe/evgenia-petukhova/01.jpg', width: 1280, height: 1600 }]);
 });
