@@ -93,7 +93,6 @@
 @media (max-width: 47.99rem) {
   .event-cards { gap: 2rem; }
   .event-card { gap: 0.75rem; }
-  .event-card__image { aspect-ratio: 4 / 3; }
   .event-card__date b { font-size: 2.5rem; }
 }
 @media (min-width: 48rem) { .event-cards { grid-template-columns: repeat(3, 1fr); } }
