@@ -1,4 +1,4 @@
-import { localDateKey, renderPastEvents, renderUpcomingEvents, selectPastEvents } from './lib/home-events.js?v=20261014-1';
+import { localDateKey, renderPastEvents, renderUpcomingEvents, selectPastEvents } from './lib/home-events.js?v=20261226-1';
 import { HALL, LAYOUTS, SEAT_COUNT, seatPositions } from './lib/hall-layouts.js?v=20261012-4';
 import { initNotify } from './notify.js';
 import { useImageFallback } from './lib/event-view.js';

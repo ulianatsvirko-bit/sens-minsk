@@ -145,6 +145,8 @@ function renderEvent(event, upcoming) {
   initGallery();
   initShare(event, url);
   if (!isPast) initRegister(event);
+  // The page is built after load, so the browser has already missed the #register anchor from the afisha links.
+  if (location.hash === '#register') document.getElementById('register')?.scrollIntoView({ behavior: 'instant' });
 }
 
 function setMeta(name, content, attr = 'name') {
