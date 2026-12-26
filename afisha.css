@@ -39,7 +39,9 @@
 .listing--past:hover .listing__image img { filter: none; }
 
 @media (max-width: 47.99rem) {
-  .listing { padding: 1.25rem 0; gap: 0.75rem 1rem; }
+  .listing { grid-template-columns: 5.5rem 1fr; padding: 1.25rem 0; gap: 0.75rem 1rem; }
+  /* The longest weekdays ("воскресенье", "понедельник") must fit the narrow date column. */
+  .listing__date small { font-size: 0.6875rem; letter-spacing: 0; }
   .past-grid { gap: 1.25rem 0.5rem; }
   .past-card img { aspect-ratio: 1; }
   .past-card__title { font-size: 0.95rem; }
