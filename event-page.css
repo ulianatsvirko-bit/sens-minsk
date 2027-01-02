@@ -16,12 +16,13 @@
 .event-facts a { color: var(--signal); }
 .event-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
-.event-gallery { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--graphite); touch-action: pan-y; }
-.event-gallery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; }
+/* Slides share one grid cell; the arrows sit below so they never cover text on a poster. */
+.event-gallery { position: relative; display: grid; margin: 0; touch-action: pan-y; }
+.event-gallery img { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: var(--graphite); opacity: 0; transition: opacity 0.5s ease; }
 .event-gallery img.is-on { opacity: 1; }
 .event-gallery__nav {
-  position: absolute; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 2rem 0.75rem 0.75rem; background: linear-gradient(transparent, #0b0b0cd0); font-size: var(--t-meta); font-weight: 800; letter-spacing: 0.1em;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding-top: 0.75rem; font-size: var(--t-meta); font-weight: 800; letter-spacing: 0.1em;
 }
 .event-gallery__nav button { width: 2.75rem; height: 2.75rem; border: 1px solid #ffffff66; background: #0b0b0c80; font-size: 1.1rem; cursor: pointer; }
 .event-gallery__nav button:hover { border-color: var(--paper); }
