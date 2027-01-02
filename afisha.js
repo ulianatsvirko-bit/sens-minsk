@@ -1,5 +1,6 @@
 import { localDateKey } from './lib/home-events.js';
-import { TYPES, filterByType, renderListing, renderPastCard, splitEvents, useImageFallback } from './lib/event-view.js?v=20261012-2';
+import { AUDIENCES, filterByAudience, renderAfisha, usedAudiences } from './lib/afisha-view.js';
+import { renderListing, renderPastCard, splitEvents, useImageFallback } from './lib/event-view.js?v=20270102-1';
 import { initNotify } from './notify.js';
 
 const EMPTY_UPCOMING = `
@@ -32,95 +33,69 @@ function emptyWithPast(past) {
 }
 
 const params = new URLSearchParams(location.search);
-const state = {
-  view: params.get('view') === 'past' ? 'past' : 'upcoming',
-  type: TYPES[params.get('type')] ? params.get('type') : '',
-  upcoming: [],
-  past: []
-};
-
+const today = localDateKey();
+const isPastView = params.get('view') === 'past';
 const list = document.querySelector('[data-list]');
-const pastSection = document.querySelector('[data-past-section]');
-const pastList = document.querySelector('[data-past-list]');
+const filters = document.querySelector('[data-filters]');
+const state = { audience: Object.hasOwn(AUDIENCES, params.get('for') || '') ? params.get('for') : '', upcoming: [], past: [] };
 
-function syncUrl() {
-  const next = new URLSearchParams();
-  if (state.view === 'past') next.set('view', 'past');
-  if (state.type) next.set('type', state.type);
-  const query = next.toString();
-  history.replaceState(null, '', query ? `?${query}` : location.pathname);
+function renderHead() {
+  const link = document.querySelector('[data-view-link]');
+  document.getElementById('afisha-title').textContent = isPastView ? 'Так было' : 'Афиша';
+  link.textContent = isPastView ? 'Ближайшие' : 'Прошедшие';
+  link.href = isPastView ? 'events' : 'events?view=past';
 }
 
-function renderControls() {
-  document.querySelectorAll('[data-view-link]').forEach((link) => {
-    if (link.dataset.viewLink === state.view) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-    const href = new URLSearchParams(link.dataset.viewLink === 'past' ? { view: 'past' } : {});
-    if (state.type) href.set('type', state.type);
-    link.href = `events${href.toString() ? `?${href}` : ''}`;
-  });
-  document.querySelectorAll('[data-type]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.type === state.type)));
-  document.getElementById('afisha-title').textContent = state.view === 'past' ? 'Так было' : 'Афиша';
+function renderFilters() {
+  const used = usedAudiences(state.upcoming);
+  const keys = ['', ...Object.keys(AUDIENCES).filter((key) => used.includes(key) || key === state.audience)];
+  filters.hidden = isPastView || keys.length < 2;
+  filters.innerHTML = keys.map((key) => `<button type="button" data-audience="${key}" aria-pressed="${key === state.audience}">${AUDIENCES[key] || 'Все'}</button>`).join('');
 }
 
-function renderList() {
-  const typeName = state.type ? TYPES[state.type].toLowerCase() : '';
-  if (state.view === 'past') {
-    const items = filterByType(state.past, state.type);
-    list.innerHTML = items.length
-      ? `<ol class="listings">${items.map((event) => renderListing(event, { past: true })).join('')}</ol>`
-      : `<p class="afisha__loading">Прошедших событий${typeName ? ` в формате «${typeName}»` : ''} пока нет.</p>`;
-    pastSection.hidden = true;
-    return;
+function listHtml() {
+  if (isPastView) {
+    return state.past.length
+      ? `<ol class="listings">${state.past.map((event) => renderListing(event, { past: true })).join('')}</ol>`
+      : '<p class="afisha__loading">Прошедших событий пока нет.</p>';
   }
-
-  const items = filterByType(state.upcoming, state.type);
-  if (items.length) {
-    list.innerHTML = `<ol class="listings">${items.map((event) => renderListing(event)).join('')}</ol>`;
-  } else if (state.upcoming.length) {
-    list.innerHTML = `<p class="afisha__loading">В формате «${typeName}» пока ничего не запланировано. <button class="link-arrow" type="button" data-type="">Показать все события</button></p>`;
-  } else if (state.past.length && !state.type) {
-    list.innerHTML = emptyWithPast(state.past.slice(0, PAST_SHOWCASE_SIZE));
-    pastSection.hidden = true;
-    return;
-  } else {
-    list.innerHTML = EMPTY_UPCOMING;
-  }
-
-  const past = filterByType(state.past, state.type).slice(0, 6);
-  pastSection.hidden = !past.length;
-  pastList.innerHTML = past.map((event) => renderListing(event, { past: true })).join('');
+  const items = filterByAudience(state.upcoming, state.audience);
+  if (items.length) return renderAfisha(items, today);
+  if (state.upcoming.length) return '<p class="afisha__loading">В этом разделе пока ничего не запланировано. <button class="link-arrow" type="button" data-audience="">Показать все события</button></p>';
+  return state.past.length ? emptyWithPast(state.past.slice(0, PAST_SHOWCASE_SIZE)) : EMPTY_UPCOMING;
 }
 
 function render() {
-  renderControls();
-  renderList();
+  renderFilters();
+  list.innerHTML = listHtml();
 }
 
 document.addEventListener('click', (event) => {
-  const filter = event.target.closest('[data-type]');
-  if (!filter) return;
-  state.type = filter.dataset.type;
-  syncUrl();
+  const button = event.target.closest('[data-audience]');
+  if (!button) return;
+  state.audience = button.dataset.audience;
+  history.replaceState(null, '', state.audience ? `?for=${state.audience}` : location.pathname);
   render();
+  filters.querySelector('[aria-pressed="true"]')?.focus();
 });
 
 async function load() {
   try {
     const response = await fetch('/api/events');
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const { upcoming, past } = splitEvents(await response.json(), localDateKey());
+    const { upcoming, past } = splitEvents(await response.json(), today);
     state.upcoming = upcoming;
     state.past = past;
     render();
-  } catch {
+  } catch (error) {
+    console.error('Afisha failed to load:', error);
     list.innerHTML = '<p class="afisha__loading">Афиша не загрузилась. Обновите страницу или посмотрите анонсы в <a href="https://www.instagram.com/senseminsk/" target="_blank" rel="noopener">Instagram</a>.</p>';
   } finally {
     list.removeAttribute('aria-busy');
   }
 }
 
-renderControls();
+renderHead();
 useImageFallback();
 initNotify();
 load();

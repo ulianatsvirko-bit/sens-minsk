@@ -1,5 +1,5 @@
 import { durationText, escapeHtml, formatPrice, localDateKey, safeImageUrl } from './lib/home-events.js';
-import { TYPES, ageText, dateParts, eventSchema, eventSlots, paragraphs, renderListing, splitEvents, toIcs, useImageFallback } from './lib/event-view.js';
+import { ageText, dateParts, eventSchema, eventSlots, paragraphs, renderListing, splitEvents, toIcs, typeName, useImageFallback } from './lib/event-view.js';
 import { addSlotChoice } from './lib/event-slots.js';
 import { initNotify } from './notify.js';
 import { thanksHtml } from './lib/register-thanks.js';
@@ -90,7 +90,7 @@ function renderEvent(event, upcoming) {
     <article class="event">
       <header class="wrap event-hero">
         <div class="event-hero__copy">
-          <p class="meta meta--signal">${escapeHtml(TYPES[event.type] || 'Событие')} · ${parts.day} ${parts.monthShort}${isPast ? ' · прошло' : ''}</p>
+          <p class="meta meta--signal">${escapeHtml(typeName(event.type))} · ${parts.day} ${parts.monthShort}${isPast ? ' · прошло' : ''}</p>
           <h1 class="event-title">${escapeHtml(event.title || 'Событие')}</h1>
           ${factsHtml(event, isPast)}
           <div class="event-actions">

@@ -20,7 +20,7 @@
   <link rel="icon" href="assets/sens-favicon.png" type="image/png">
   <link rel="preload" href="assets/fonts/beni-black.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="sens.css?v=20261014-2">
-  <link rel="stylesheet" href="afisha.css?v=20261226-2">
+  <link rel="stylesheet" href="afisha.css?v=20270102-1">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -45,42 +45,18 @@
   </header>
 
   <main id="main">
-    <section class="afisha-head" aria-labelledby="afisha-title">
+    <section class="af-head" aria-labelledby="afisha-title">
       <div class="wrap">
-        <a class="page-back" href="/"><span aria-hidden="true">←</span> На главную</a>
-        <p class="meta meta--signal">Кульман 1/2 · Минск</p>
-        <h1 id="afisha-title" class="display">Афиша</h1>
-        <p class="lead">Перформансы, танцевальные практики, разговоры и вечеринки. Выберите, что ближе, и записывайтесь.</p>
-        <div class="afisha-controls">
-          <div class="afisha-tabs" role="group" aria-label="Период">
-            <a href="events" data-view-link="upcoming">Ближайшие</a>
-            <a href="events?view=past" data-view-link="past">Прошедшие</a>
-          </div>
-          <div class="afisha-filters" role="group" aria-label="Формат">
-            <button type="button" data-type="">Все</button>
-            <button type="button" data-type="performances">Сцена</button>
-            <button type="button" data-type="talks">Разговоры</button>
-            <button type="button" data-type="practice">Практика</button>
-          </div>
+        <div class="af-head__row">
+          <h1 id="afisha-title" class="display">Афиша</h1>
+          <a class="af-past" href="events?view=past" data-view-link>Прошедшие</a>
         </div>
+        <div class="af-filters" role="group" aria-label="Для кого" data-filters></div>
       </div>
     </section>
 
-    <section class="block afisha-list" aria-labelledby="list-title">
-      <div class="wrap">
-        <h2 id="list-title" class="visually-hidden">События</h2>
-        <div data-list aria-busy="true"><p class="afisha__loading">Загружаем афишу…</p></div>
-      </div>
-    </section>
-
-    <section class="block block--rule afisha-past" data-past-section hidden aria-labelledby="past-title">
-      <div class="wrap">
-        <div class="block-head">
-          <h2 id="past-title" class="title">Так было</h2>
-          <p class="lead">Прошедшие события — с фото и описанием.</p>
-        </div>
-        <ol class="listings" data-past-list></ol>
-      </div>
+    <section class="af-list" aria-label="События">
+      <div class="wrap" data-list aria-busy="true"><p class="afisha__loading">Загружаем афишу…</p></div>
     </section>
 
     <section class="block afisha-cta" aria-labelledby="cta-title">
@@ -133,7 +109,7 @@
     </form>
   </dialog>
 
-  <script type="module" src="afisha.js?v=20261012-2"></script>
+  <script type="module" src="afisha.js?v=20270102-1"></script>
   <script src="sens.js?v=20261014-2" defer></script>
 </body>
 </html>

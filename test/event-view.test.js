@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ageText, dateParts, eventSchema, filterByType, paragraphs, renderListing, renderPastCard, splitEvents, toIcs } from '../lib/event-view.js';
+import { ageText, dateParts, eventSchema, paragraphs, renderListing, renderPastCard, splitEvents, toIcs } from '../lib/event-view.js';
 
 const event = (overrides = {}) => ({ id: '1', published: true, date: '2026-10-20', time: '19:00', type: 'talks', title: 'Разговор', price: '25', description: '', image: '/uploads/a.jpg', times: [{ time: '19:00', endTime: '21:00', age: '16+' }], ...overrides });
 
@@ -15,13 +15,6 @@ test('splitEvents separates upcoming and past and drops drafts and bad dates', (
   ], '2026-10-12');
   assert.deepEqual(upcoming.map((e) => e.id), ['a', 'b']);
   assert.deepEqual(past.map((e) => e.id), ['c', 'd']);
-});
-
-test('filterByType ignores unknown types', () => {
-  const list = [event({ type: 'talks' }), event({ type: 'practice' })];
-  assert.equal(filterByType(list, 'practice').length, 1);
-  assert.equal(filterByType(list, 'nope').length, 2);
-  assert.equal(filterByType(list, '').length, 2);
 });
 
 test('dateParts and ageText read the schedule', () => {

@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { AUDIENCES } from './lib/afisha-view.js';
 import { parseBusySlot, publicBusy } from './lib/busy-slots.js';
 import contactHandler from './api/contact.js';
 import { createRegisterHandler } from './api/register.js';
@@ -50,6 +51,11 @@ db.exec(`CREATE TABLE IF NOT EXISTS events (
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 )`);
 
+// Afisha card fields: who the event is for, a one-line summary and a shorter title.
+const eventColumns = new Set(db.prepare('PRAGMA table_info(events)').all().map(column => column.name));
+for (const [name, initial] of [['audience_json', '[]'], ['summary', ''], ['short_title', '']]) {
+  if (!eventColumns.has(name)) db.exec(`ALTER TABLE events ADD COLUMN ${name} TEXT NOT NULL DEFAULT '${initial}'`);
+}
 if (!db.prepare('PRAGMA table_info(events)').all().some(column => column.name === 'times_json')) {
   db.exec("ALTER TABLE events ADD COLUMN times_json TEXT NOT NULL DEFAULT '[]'");
 }
@@ -65,7 +71,7 @@ const SESSION_AGE = 12 * 60 * 60 * 1000;
 const safeEqual = (a, b) => { const aa = Buffer.from(String(a)); const bb = Buffer.from(String(b)); return aa.length === bb.length && crypto.timingSafeEqual(aa, bb); };
 const cookies = req => Object.fromEntries((req.headers.cookie || '').split(';').filter(Boolean).map(v => { const i=v.indexOf('='); return [v.slice(0,i).trim(), decodeURIComponent(v.slice(i+1))]; }));
 const clean = (value, max=2000) => String(value ?? '').trim().replace(/[\u0000-\u001f\u007f]/g, '').slice(0,max);
-const eventFromRow = row => ({ id:String(row.id), title:row.title, date:row.date, time:row.time, times:JSON.parse(row.times_json || '[]').length ? JSON.parse(row.times_json) : [{time:row.time,age:''}], type:row.type, price:row.price, places:row.places, description:row.description, form:row.form_url, image:row.image_url, gallery:JSON.parse(row.gallery_json || '[]'), published:Boolean(row.published) });
+const eventFromRow = row => ({ id:String(row.id), title:row.title, date:row.date, time:row.time, times:JSON.parse(row.times_json || '[]').length ? JSON.parse(row.times_json) : [{time:row.time,age:''}], type:row.type, price:row.price, places:row.places, description:row.description, form:row.form_url, image:row.image_url, gallery:JSON.parse(row.gallery_json || '[]'), audience:JSON.parse(row.audience_json || '[]'), summary:row.summary, shortTitle:row.short_title, published:Boolean(row.published) });
 
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false }));
@@ -109,9 +115,11 @@ function parseEvent(body){const type=clean(body.type,30);
 const inputTimes=body.times===undefined?[{time:body.time,age:''}]:body.times;
 if(!Array.isArray(inputTimes)||!inputTimes.length||inputTimes.length>100)throw new Error('Добавьте от 1 до 100 вариантов времени.');
 const times=inputTimes.map(slot=>{if(!slot||typeof slot.time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(slot.time))throw new Error('Укажите корректное время для каждого варианта.');const endTime=slot.endTime??'';if(typeof endTime!=='string'||(endTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime)))throw new Error('Укажите корректное время окончания.');if(endTime&&endTime<=slot.time)throw new Error('Время окончания должно быть позже времени начала.');return {time:slot.time,endTime,age:clean(slot.age,100)};}).sort((a,b)=>a.time.localeCompare(b.time));
-const data={title:clean(body.title,160),date:clean(body.date,10),time:times[0].time,times,type:type||'practice',price:clean(body.price,80),places:Math.max(0,Number(body.places)||0),description:String(body.description||'').trim().slice(0,2000).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'' ),form:clean(body.form,500),image:clean(body.image,500),gallery:Array.isArray(body.gallery)?body.gallery.filter(item=>/^\/uploads\//.test(item)).slice(0,15):[],published:body.published?1:0};if(!data.image&&data.gallery.length)data.image=data.gallery[0];if(!data.title||!/^\d{4}-\d{2}-\d{2}$/.test(data.date)||!/^\d{2}:\d{2}$/.test(data.time))throw new Error('Заполните название, дату и время.');if(data.form&&!/^https:\/\//.test(data.form))throw new Error('Ссылка записи должна начинаться с https://');return data}
-app.post('/api/admin/events', sameOrigin, requireAuth, (req,res)=>{try{const e=parseEvent(req.body);const out=db.prepare('INSERT INTO events(title,date,time,type,price,places,description,form_url,image_url,gallery_json,times_json,published) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(e.title,e.date,e.time,e.type,e.price,e.places,e.description,e.form,e.image,JSON.stringify(e.gallery),JSON.stringify(e.times),e.published);res.status(201).json(eventFromRow(db.prepare('SELECT * FROM events WHERE id=?').get(out.lastInsertRowid)))}catch(e){res.status(400).json({message:e.message})}});
-app.put('/api/admin/events/:id', sameOrigin, requireAuth, (req,res)=>{try{const e=parseEvent(req.body);const out=db.prepare('UPDATE events SET title=?,date=?,time=?,type=?,price=?,places=?,description=?,form_url=?,image_url=?,gallery_json=?,times_json=?,published=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').run(e.title,e.date,e.time,e.type,e.price,e.places,e.description,e.form,e.image,JSON.stringify(e.gallery),JSON.stringify(e.times),e.published,req.params.id);if(!out.changes)return res.status(404).json({message:'Событие не найдено.'});res.json(eventFromRow(db.prepare('SELECT * FROM events WHERE id=?').get(req.params.id)))}catch(e){res.status(400).json({message:e.message})}});
+const data={title:clean(body.title,160),date:clean(body.date,10),time:times[0].time,times,type:type||'practice',price:clean(body.price,80),places:Math.max(0,Number(body.places)||0),description:String(body.description||'').trim().slice(0,2000).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'' ),form:clean(body.form,500),image:clean(body.image,500),gallery:Array.isArray(body.gallery)?body.gallery.filter(item=>/^\/uploads\//.test(item)).slice(0,15):[],audience:Array.isArray(body.audience)?Object.keys(AUDIENCES).filter(key=>body.audience.includes(key)):[],summary:clean(body.summary,120),shortTitle:clean(body.shortTitle,60),published:body.published?1:0};if(!data.image&&data.gallery.length)data.image=data.gallery[0];if(!data.title||!/^\d{4}-\d{2}-\d{2}$/.test(data.date)||!/^\d{2}:\d{2}$/.test(data.time))throw new Error('Заполните название, дату и время.');if(data.form&&!/^https:\/\//.test(data.form))throw new Error('Ссылка записи должна начинаться с https://');return data}
+app.post('/api/admin/events', sameOrigin, requireAuth, (req,res)=>{try{const e=parseEvent(req.body);const out=db.prepare('INSERT INTO events(title,date,time,type,price,places,description,form_url,image_url,gallery_json,times_json,published,audience_json,summary,short_title) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(e.title,e.date,e.time,e.type,e.price,e.places,e.description,e.form,e.image,JSON.stringify(e.gallery),JSON.stringify(e.times),e.published,JSON.stringify(e.audience),e.summary,e.shortTitle);res.status(201).json(eventFromRow(db.prepare('SELECT * FROM events WHERE id=?').get(out.lastInsertRowid)))}catch(e){res.status(400).json({message:e.message})}});
+app.put('/api/admin/events/:id', sameOrigin, requireAuth, (req,res)=>{try{const saved=db.prepare('SELECT * FROM events WHERE id=?').get(req.params.id);if(!saved)return res.status(404).json({message:'Событие не найдено.'});
+// An admin tab opened before these fields existed does not send them: keep what is saved.
+const {audience,summary,shortTitle}=eventFromRow(saved);const e=parseEvent({audience,summary,shortTitle,...req.body});const out=db.prepare('UPDATE events SET title=?,date=?,time=?,type=?,price=?,places=?,description=?,form_url=?,image_url=?,gallery_json=?,times_json=?,published=?,audience_json=?,summary=?,short_title=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').run(e.title,e.date,e.time,e.type,e.price,e.places,e.description,e.form,e.image,JSON.stringify(e.gallery),JSON.stringify(e.times),e.published,JSON.stringify(e.audience),e.summary,e.shortTitle,req.params.id);if(!out.changes)return res.status(404).json({message:'Событие не найдено.'});res.json(eventFromRow(db.prepare('SELECT * FROM events WHERE id=?').get(req.params.id)))}catch(e){res.status(400).json({message:e.message})}});
 // Site forms → Telegram. The same handlers run as Vercel functions; here registration reads events from the local database.
 app.post('/api/contact', contactHandler);
 app.post('/api/register', createRegisterHandler(async () => db.prepare('SELECT * FROM events WHERE published=1').all().map(eventFromRow)));

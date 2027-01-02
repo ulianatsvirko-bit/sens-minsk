@@ -29,3 +29,5 @@
 .busy-admin__list button{border:1px solid #c8c7c0;background:none;min-height:2.4rem;padding:0 .9rem;cursor:pointer}
 .busy-admin__list button:hover{border-color:#080808}
 @media(max-width:40rem){.busy-admin__note{grid-column:auto}.busy-admin__list li{flex-wrap:wrap}}
+
+.audience-options{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}.audience-options label{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;cursor:pointer}.audience-options input{width:1.1rem;height:1.1rem;margin:0}
